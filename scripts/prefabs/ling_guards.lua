@@ -292,24 +292,6 @@ local function GetGuardCreditTarget(inst, victim)
     return inst.components.follower and inst.components.follower:GetLeader() or nil
 end
 
--- 守卫击杀目标时给令增加金币，经验由物品包统一结算
-local function OnGuardKilledGold(inst, data)
-    local target = data.victim
-    if not target then
-        return
-    end
-    local leader = inst.components.follower and inst.components.follower.leader
-    if not leader then
-        return
-    end
-    if leader.components.ark_currency then
-        if target.components.health then
-            local gold = math.floor(target.components.health.maxhealth)
-            leader.components.ark_currency:AddArkGold(gold)
-        end
-    end
-end
-
 ----------------------------
 -- 普通守卫（ling_guard_basic）
 ----------------------------
@@ -425,7 +407,6 @@ local function ling_guard_basic_fn()
     inst.OnRemoveEntity = OnRemoveEntity_Common
     inst:ListenForEvent("despawn", onDespawn)
     inst:ListenForEvent("death", addBuff)
-    inst:ListenForEvent("killed", OnGuardKilledGold)  -- 保留击杀金币奖励
     inst:DoTaskInTime(0, CreateFogRevealerIcon)
     return inst
 end
@@ -523,7 +504,6 @@ local function ling_guard_elite_fn()
     inst.OnRemoveEntity = OnRemoveEntity_Common
     inst:ListenForEvent("despawn", onDespawn)
     inst:ListenForEvent("death", addBuff)
-    inst:ListenForEvent("killed", OnGuardKilledGold)  -- 保留击杀金币奖励
     inst:DoTaskInTime(0, CreateFogRevealerIcon)
     return inst
 end
