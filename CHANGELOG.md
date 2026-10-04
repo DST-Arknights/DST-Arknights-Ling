@@ -1,4 +1,10 @@
 # 版本更新记录
+## v1.3.5 (2026-10-05)
+
+- 召唤物击杀现在会与玩家共享 kill currency 和经验奖励。
+---
+- Summon kills now share kill currency and experience rewards with the player.
+
 ## v1.3.4 (2026-09-26)
 
 - 新增 Japanese、Mandarin、dialect、Korean 多语言随机闲聊语音，并优化为短句随机播放且多端同步

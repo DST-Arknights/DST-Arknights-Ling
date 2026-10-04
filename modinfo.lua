@@ -10,23 +10,21 @@ name = T({
 })
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v1.3.5 (2026-10-05)
+- Summon kills now share kill currency and experience rewards with the player.
+---
 v1.3.4 (2026-09-26)
 - Added Japanese, Mandarin, dialect, and Korean random chatter voices with short, synchronized playback across clients
 - Added guard disappearance handling and improved guard management when switching characters
----
-v1.3.3 (2026-08-31)
-- Disabled minimap entity caching to improve performance
-- Refactored the code structure to improve readability and maintainability
 ]]
 
 local UPDATE_ZH = [[
+v1.3.5 (2026-10-05)
+- 召唤物击杀现在会与玩家共享 kill currency 和经验奖励。
+---
 v1.3.4 (2026-09-26)
 - 新增 Japanese、Mandarin、dialect、Korean 多语言随机闲聊语音，并优化为短句随机播放且多端同步
 - 新增守卫消失处理，优化角色换人时的守卫管理
----
-v1.3.3 (2026-08-31)
-- 禁用迷你地图实体缓存以提高性能
-- 重构代码结构，提升可读性与可维护性
 ]]
 
 description = T({
@@ -54,7 +52,7 @@ QQ群: 666511586
 欢迎大家积极参与!]]
 })
 author = "让 望月心灵"
-version = "1.3.4"
+version = "1.3.5"
 forumthread = "https://github.com/TohsakaKuro/DST-Arknights-Typhon/issues"
 
 api_version = 10
