@@ -8,6 +8,8 @@ name = T({
     en = "Ling",
     zh = "令"
 })
+version = "1.3.5"
+
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
 v1.3.5 (2026-10-05)
@@ -30,7 +32,7 @@ v1.3.4 (2026-09-26)
 description = T({
     en = [[The wildfire on the plains never dies; in a single night, every traveler longs for home.
 
-]] .. UPDATE_EN .. [[
+Current version: ]] .. version .. "\n" .. UPDATE_EN .. [[
 
 Feedback channels for requests and suggestions:
 Issues: https://github.com/DST-Arknights/DST-Arknights-Ling/issues
@@ -41,7 +43,7 @@ QQ Group: 666511586
 Everyone is welcome to participate!]],
     zh = [[长风不灭原上火，一夜征夫尽望乡。
 
-]] .. UPDATE_ZH .. [[
+当前版本: ]] .. version .. "\n" .. UPDATE_ZH .. [[
 
 需求与建议反馈渠道:
 Issues: https://github.com/DST-Arknights/DST-Arknights-Ling/issues
@@ -52,7 +54,6 @@ QQ群: 666511586
 欢迎大家积极参与!]]
 })
 author = "让 望月心灵"
-version = "1.3.5"
 forumthread = "https://github.com/TohsakaKuro/DST-Arknights-Typhon/issues"
 
 api_version = 10
