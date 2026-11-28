@@ -8,23 +8,29 @@ name = T({
     en = "Ling",
     zh = "令"
 })
-version = "1.3.6"
+version = "1.3.7"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v1.3.7 (2026-11-28)
+- Cloud Pavilion now uses physics teleportation. Updated bedroll teleport cancellation and camera, mist, and rain sound transitions.
+- Updated guard slot and work mode synchronization and improved loading and resetting the Poetry badge position.
+- Corrected poem cooldown checks, Skill 2 shackle targeting, and Skill 3 damage reduction.
+- Updated light and smoke behavior when Ling's Lantern runs out of fuel and how it resumes after refueling.
+---
 v1.3.6 (2026-11-28)
 - Entering and leaving Cloud Pavilion now uses the game's physics teleport API.
----
-v1.3.5 (2026-10-05)
-- Summon kills now share kill currency and experience rewards with the player.
 ]]
 
 local UPDATE_ZH = [[
+v1.3.7 (2026-11-28)
+- 云山亭进出改用物理传送，并调整睡袋传送的取消处理，以及镜头、云雾与雨声音效的切换。
+- 调整守卫槽位与工作模式同步，改善诗意徽章位置的加载与重置。
+- 修正诗卷冷却检查、二技能束缚目标判定和三技能减伤参数。
+- 调整令的灯笼燃尽时的照明与烟雾状态，以及补充燃料后恢复照明的逻辑。
+---
 v1.3.6 (2026-11-28)
 - 进出云山亭时使用游戏的物理传送接口。
----
-v1.3.5 (2026-10-05)
-- 召唤物击杀现在会与玩家共享 kill currency 和经验奖励。
 ]]
 
 description = T({
