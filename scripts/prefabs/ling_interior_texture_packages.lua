@@ -20,7 +20,9 @@ end
 local function OnPlayerFar(inst, doer)
     -- 清空锚点，恢复室外相机
     doer.ling_netvarCameraAnchor:set(nil)
-    doer:RemoveDebuff("ling_dream_island_buff")
+    if not IsEntityInDreamIsland(doer) then
+        doer:RemoveDebuff("ling_dream_island_buff")
+    end
     if doer.ling_netvarCloudPavilionMist ~= nil then
         doer.ling_netvarCloudPavilionMist:set(false)
     end

@@ -234,7 +234,7 @@ local states =
                 -- 非弦惊形态：普通攻击
                 if inst.components.ling_guard.form ~= CONSTANTS.GUARD_FORM.XIANJING then
                     local weapon = nil
-                    local is_xiaoyao = (inst.replica and inst.replica.ling_guard and inst.replica.ling_guard.IsXiaoyao and inst.replica.ling_guard:IsXiaoyao())
+                    local is_xiaoyao = inst.components.ling_guard.form == CONSTANTS.GUARD_FORM.XIAOYAO
                     if is_xiaoyao and inst._ling_fixed_weapon and inst._ling_fixed_weapon:IsValid() then
                         weapon = inst._ling_fixed_weapon
                     end

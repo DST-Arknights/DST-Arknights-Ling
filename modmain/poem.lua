@@ -46,15 +46,17 @@ end)
 AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.USE_POEM, "doshortaction"))
 AddStategraphActionHandler("wilson_client", ActionHandler(ACTIONS.USE_POEM, "doshortaction"))
 
--- 服务端执行前兜底：防止编程式 BufferedAction:Do() 绕过 UI 直接读未充能的诗
--- (validfn 仅服务端执行, bufferedaction.lua:46; UI 层过滤由下方 removeReadActionIfNotCharged 负责)
+-- 阅读动作和书本自身都检查冷却，避免动作排队或直接调用绕过充能。
 local _ReadValidfn = ACTIONS.READ.validfn   -- 原版为 nil, 链式备用
 ACTIONS.READ.validfn = function(act)
+    if _ReadValidfn ~= nil and not _ReadValidfn(act) then
+        return false
+    end
     local target = act.target or act.invobject
-    if target ~= nil and target.components.poem_useable ~= nil and target.components.rechargeable ~= nil then
+    if target ~= nil and target:HasTag("poem") and target.components.rechargeable ~= nil then
         return target.components.rechargeable:IsCharged()
     end
-    return _ReadValidfn ~= nil and _ReadValidfn(act) or true
+    return true
 end
 
 -- 如果书未充能完毕, 则不显示阅读选项开关
@@ -76,9 +78,8 @@ if removeReadActionIfNotCharged then
   end
 
 
-  -- destructive effect: cover source code
   AddComponentAction('INVENTORY', 'book', function(inst, doer, actions, right)
-    if doer:HasTag("reader") then
+    if inst:HasTag("poem") and doer:HasTag("reader") then
       if TheWorld.ismastersim then
         if inst.components.rechargeable and not inst.components.rechargeable:IsCharged() then
           remove_read(actions)
@@ -92,7 +93,7 @@ if removeReadActionIfNotCharged then
     end
   end)
   AddComponentAction('SCENE', 'book', function(inst, doer, actions, right)
-    if doer:HasTag("reader") then
+    if inst:HasTag("poem") and doer:HasTag("reader") then
       if TheWorld.ismastersim then
         if inst.components.rechargeable and not inst.components.rechargeable:IsCharged() then
           remove_read(actions)

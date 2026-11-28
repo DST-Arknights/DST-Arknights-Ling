@@ -42,6 +42,9 @@ local function fn()
 
     inst:AddComponent("book")
     inst.components.book:SetOnRead(function(inst, reader)
+        if not inst.components.rechargeable:IsCharged() then
+            return false
+        end
         if reader.components.ling_poetry then
             reader.components.ling_poetry:Dirty(25)
             if reader.components.sanity ~= nil then reader.components.sanity:DoDelta(40) end

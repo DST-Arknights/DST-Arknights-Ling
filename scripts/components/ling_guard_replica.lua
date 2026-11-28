@@ -27,7 +27,7 @@ local LingGuardReplica = Class(function(self, inst)
     OnNameDirty(inst)
   end)
   self.state:OnDetached(function()
-    SafeCallHUD(ThePlayer):CloseGuardPanel(self.isnt)
+    SafeCallHUD(ThePlayer):CloseGuardPanel(self.inst)
     local leader = self.inst.replica.follower and self.inst.replica.follower:GetLeader()
     if not TheNet:IsDedicated() and ThePlayer == leader then
       self:SetGuardPositionColor(false)

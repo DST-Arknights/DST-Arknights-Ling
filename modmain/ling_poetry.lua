@@ -35,14 +35,6 @@ AddComponentPostInit("builder", function(self)
       end
     end
 
-    local recipe = AllRecipes[recname]
-    if recipe then
-      for k, v in pairs(recipe.ingredients) do
-        if v.type == 'ling_poetry' then
-          self.inst.components.ling_poetry:Dirty(-v.amount)
-        end
-      end
-    end
     return _RemoveIngredients(self, ingredients, recname, ...)
   end
 end)

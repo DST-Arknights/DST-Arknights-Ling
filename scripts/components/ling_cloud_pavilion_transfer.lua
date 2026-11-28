@@ -20,13 +20,15 @@ end)
 
 function LingCloudPavilionTransfer:CanEnterCloudPavilion(enterInst)
   -- 只有主世界才能进入云山亭
-  return TheWorld.ismastershard
+  return TheWorld.ismastershard and not self._teleporting and not IsEntityInCloudPavilion(self.inst)
 end
 
-local function Teleport(inst, targetPos)
-  if not targetPos then
-    return
+local function Teleport(self, targetPos, onteleport)
+  if not targetPos or self._teleporting then
+    return false
   end
+  local inst = self.inst
+  self._teleporting = true
   inst:SnapCamera()
   inst:ScreenFade(false, CONSTANTS.LING_TRANSFER_FADE_TIME)
   if inst.components.fader then
@@ -36,6 +38,10 @@ local function Teleport(inst, targetPos)
   end
   inst:DoTaskInTime(CONSTANTS.LING_TRANSFER_FADE_TIME, function()
     inst.Physics:Teleport(targetPos.x, targetPos.y, targetPos.z)
+    self._teleporting = nil
+    if onteleport then
+      onteleport()
+    end
     inst:SnapCamera()
     inst:ScreenFade(true, CONSTANTS.LING_TRANSFER_FADE_TIME)
     if inst.components.fader then
@@ -44,6 +50,7 @@ local function Teleport(inst, targetPos)
       end)
     end
   end)
+  return true
 end
 
 function LingCloudPavilionTransfer:EnterCloudPavilion(enterInst)
@@ -63,7 +70,7 @@ function LingCloudPavilionTransfer:EnterCloudPavilion(enterInst)
     enterPos = self.inst:GetPosition()
   end
   self.inst.components.knownlocations:RememberLocation(GetEnterKnownLocationKey(), enterPos)
-  Teleport(self.inst, target:GetPosition())
+  return Teleport(self, target:GetPosition())
 end
 
 function LingCloudPavilionTransfer:ExitCloudPavilion()
@@ -71,9 +78,10 @@ function LingCloudPavilionTransfer:ExitCloudPavilion()
   if not enterPos then
     return
   end
-  Teleport(self.inst, enterPos)
-  self.inst.components.knownlocations:ForgetLocation(GetEnterKnownLocationKey())
-  self.inst.components.entitytracker:ForgetEntity(GetEnterEntityKey())
+  return Teleport(self, enterPos, function()
+    self.inst.components.knownlocations:ForgetLocation(GetEnterKnownLocationKey())
+    self.inst.components.entitytracker:ForgetEntity(GetEnterEntityKey())
+  end)
 end
 
 return LingCloudPavilionTransfer

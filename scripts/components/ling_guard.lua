@@ -130,9 +130,6 @@ function LingGuardBehavior:OpenPanel(doer)
     end
     self.panel_opener = doer
     self.inst.replica.ling_guard.state:Attach(doer)
-    self.inst:DoTaskInTime(4, function()
-        self.inst.replica.ling_guard.state.guard_pos_x = self.inst.replica.ling_guard.state.guard_pos_x + 1
-    end)
     if self.inst.components.container then
         self.inst.components.container:SkipAutoClose(doer)
     end
@@ -197,6 +194,10 @@ end
 
 -- 设置行为模式
 function LingGuardBehavior:SetBehaviorMode(mode)
+    if self.behavior_mode == CONSTANTS.GUARD_BEHAVIOR_MODE.GUARD
+        and mode ~= CONSTANTS.GUARD_BEHAVIOR_MODE.GUARD then
+        self:SetWorkMode(CONSTANTS.GUARD_WORK_MODE.NONE)
+    end
     self.behavior_mode = mode
     if mode == CONSTANTS.GUARD_BEHAVIOR_MODE.GUARD then
         self.inst.components.follower:StopLeashing()
@@ -280,10 +281,11 @@ function LingGuardBehavior:ApplyLevelEffects(full_property)
         self.inst.components.ling_guard_plant:SetLevel(level)
     end
     if self.inst.components.workmultiplier then
-        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.CHOP, cfg.WORK_MULTIPLIER, self.inst)
-        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.MINE, cfg.WORK_MULTIPLIER, self.inst)
-        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.HAMMER, cfg.WORK_MULTIPLIER, self.inst)
-        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.DIG, cfg.WORK_MULTIPLIER, self.inst)
+        local work_multiplier = LING_GUARD_TUNING.GetLevelConfig(level).WORK_MULTIPLIER
+        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.CHOP, work_multiplier, self.inst)
+        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.MINE, work_multiplier, self.inst)
+        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.HAMMER, work_multiplier, self.inst)
+        self.inst.components.workmultiplier:AddMultiplier(ACTIONS.DIG, work_multiplier, self.inst)
     end
     -- 同步给manager
     self.inst:PushEvent("ling_guard_level_changed", { level = level })
@@ -326,6 +328,7 @@ function LingGuardBehavior:OnLoad(data)
         -- 加载形态信息
         if data.form then
             self.form = data.form
+            self.inst:PushEvent("ling_form_changed", { form = self.form })
         end
 
         -- 加载行为模式和工作模式

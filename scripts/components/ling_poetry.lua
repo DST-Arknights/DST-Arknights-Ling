@@ -42,12 +42,17 @@ end
 function LingPoetry:OnLoad(data)
   if data then
     self:SetElite(data.level)
-    self.current_poetry = data.current_poetry or 0
+    self.current_poetry = math.clamp(data.current_poetry or 0, 0, self.max_poetry)
   end
 end
 
 function LingPoetry:Dirty(diff)
-  self.current_poetry = math.clamp(self.current_poetry + diff, 0, self.max_poetry)
+  local previous = self.current_poetry
+  self.current_poetry = math.clamp(previous + diff, 0, self.max_poetry)
+  diff = self.current_poetry - previous
+  if diff == 0 then
+    return
+  end
   self.inst:PushEvent("ling_poetry_changed", { diff = diff, current = self.current_poetry, max = self.max_poetry })
 end
 
@@ -67,7 +72,7 @@ function LingPoetry:HasEnough(amount)
 end
 
 function LingPoetry:Recover()
-  if self.inst.components.sanity:IsInsane() then
+  if self.current_poetry >= self.max_poetry or self.inst.components.sanity:IsInsane() then
     return
   end
   local bonus = 1

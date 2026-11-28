@@ -50,17 +50,17 @@ AddClassPostConstruct("widgets/controls", function(self)
   -- 将诗意值 UI 直接添加到 topright_root，这样坐标系统更简单
   self.ling_poetry = self.topright_root:AddChild(LingPoetryBadge(self.owner))
 
-  self.owner:DoTaskInTime(.5, function(owner)
+  self.inst:DoTaskInTime(.5, function()
     -- 只有在没有保存位置的情况下才设置默认位置
     if not self.ling_poetry.position_loaded then
       -- 获取 statusdisplays 的位置作为参考
-      local status_pos = self.status:GetPosition()
       local status_world_pos = self.status:GetWorldPosition()
       local topright_world_pos = self.topright_root:GetWorldPosition()
+      local topright_world_scale = self.topright_root:GetScale()
 
       -- 计算相对于 topright_root 的位置
-      local relative_x = status_world_pos.x - topright_world_pos.x
-      local relative_y = status_world_pos.y - topright_world_pos.y
+      local relative_x = (status_world_pos.x - topright_world_pos.x) / topright_world_scale.x
+      local relative_y = (status_world_pos.y - topright_world_pos.y) / topright_world_scale.y
 
       -- 设置默认位置（在状态显示的右侧）
       self.ling_poetry:SetPosition(relative_x + 80, relative_y, 0)
@@ -337,66 +337,77 @@ AddComponentPostInit("follower", function(self)
 end)
 
 -- 添加召唤系统的RPC通信
+local function IsOwnedGuard(player, guard)
+  return EntityScript.is_instance(guard) and guard:IsValid() and guard.components.ling_guard ~= nil
+    and player.components.ling_summon_manager ~= nil
+    and player.components.ling_summon_manager:IsGuardOwnedByPlayer(guard)
+end
+
 AddModRPCHandler("ling_summon", "summon_basic", function(player, slot_index)
-  if not player.components.ling_summon_manager then
+  if not player.components.ling_summon_manager or type(slot_index) ~= "number"
+    or slot_index ~= math.floor(slot_index) then
     return
   end
   player.components.ling_summon_manager:SummonBasic(slot_index)
 end)
 
 AddModRPCHandler("ling_summon", "guard_open_panel", function(player, guard_inst)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) then
     ArkLogger:Debug("ling_guard:guard_open_panel", player, guard_inst)
     guard_inst.components.ling_guard:OpenPanel(player)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_close_panel", function(player, guard_inst)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) then
     guard_inst.components.ling_guard:ClosePanel(player)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_open_container", function(player, guard_inst)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) then
     guard_inst.components.ling_guard:OpenContainer(player)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_close_container", function(player, guard_inst)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) then
     guard_inst.components.ling_guard:CloseContainer(player)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_set_behavior_mode", function(player, guard_inst, mode)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst)
+    and (mode == CONSTANTS.GUARD_BEHAVIOR_MODE.CAUTIOUS or mode == CONSTANTS.GUARD_BEHAVIOR_MODE.GUARD
+      or mode == CONSTANTS.GUARD_BEHAVIOR_MODE.ATTACK) then
     guard_inst.components.ling_guard:SetBehaviorMode(mode)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_set_work_mode", function(player, guard_inst, mode)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) and type(mode) == "number" and mode == math.floor(mode)
+    and mode >= CONSTANTS.GUARD_WORK_MODE.NONE and mode <= CONSTANTS.GUARD_WORK_MODE.PLANT then
     guard_inst.components.ling_guard:SetWorkMode(mode)
   end
 end)
 
 AddModRPCHandler("ling_summon", "guard_set_form", function(player, guard_inst, form)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) and guard_inst.components.ling_guard:GetForm() ~= FORM.XIANJING
+    and (form == FORM.QINGPING or form == FORM.XIAOYAO) then
     guard_inst.components.ling_guard:SetForm(form)
   end
 end)
 
 -- 客户端点击融合（以当前守卫所在槽位为主位）
 AddModRPCHandler("ling_summon", "guard_fusion", function(player, guard_inst)
-  if player.components.ling_summon_manager then
+  if IsOwnedGuard(player, guard_inst) then
     player.components.ling_summon_manager:Fusion(guard_inst)
   end
 end)
 
 -- 回收守卫：丢出背包物品 -> 播放死亡动画 -> 移除
 AddModRPCHandler("ling_summon", "guard_recall", function(player, guard_inst)
-  if guard_inst.components.ling_guard then
+  if IsOwnedGuard(player, guard_inst) then
     guard_inst.components.ling_guard:Recall()
   end
 end)

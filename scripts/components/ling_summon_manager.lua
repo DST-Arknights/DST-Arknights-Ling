@@ -107,6 +107,7 @@ function LingSummonManager:DisableSlot(idx)
   if idx >= 1 and idx <= self.max_slots then
     self:SetSlotData(idx, {
       inst = nil,
+      clear_inst = true,
       form = FORM.NONE,
       level = 0,
       status = GUARD_SLOT_STATUS.DISABLED,
@@ -123,6 +124,7 @@ function LingSummonManager:EmptySlot(idx)
   if idx >= 1 and idx <= self.max_slots then
     self:SetSlotData(idx, {
       inst = nil,
+      clear_inst = true,
       form = FORM.NONE,
       level = 0,
       status = GUARD_SLOT_STATUS.EMPTY,
@@ -282,6 +284,7 @@ function LingSummonManager:SetSlotSummoning(slots, form, level)
   local primary_slot = slots[1]
   self:SetSlotData(primary_slot, {
     inst = nil,
+    clear_inst = true,
     form = form,
     level = level,
     status = GUARD_SLOT_STATUS.SUMMONING,
@@ -294,6 +297,7 @@ function LingSummonManager:SetSlotSummoning(slots, form, level)
   for i = 2, #slots do
     self:SetSlotData(slots[i], {
       inst = nil,
+      clear_inst = true,
       form = form,
       level = level,
       status = GUARD_SLOT_STATUS.DISABLED,
@@ -754,6 +758,7 @@ function LingSummonManager:OnLoad(data)
             end
             self:SetSlotData(i, {
                 inst = nil,
+                clear_inst = true,
                 form = slot_data.form,
                 level = slot_data.level,
                 status = slot_data.status,

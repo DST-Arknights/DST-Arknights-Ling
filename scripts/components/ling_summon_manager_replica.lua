@@ -66,7 +66,7 @@ end
 
 function LingSummonManagerReplica:SetSlotData(slot_index, data)
   if slot_index and slot_index >= 1 and slot_index <= MAX_GUARDS then
-    if data.inst ~= nil then
+    if data.inst ~= nil or data.clear_inst then
       self.state["inst_" .. slot_index] = data.inst
     end
     if data.form ~= nil then

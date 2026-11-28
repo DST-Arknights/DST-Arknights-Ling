@@ -23,7 +23,7 @@ function InteriorSpawner:getSpawnOrigin()
 end
 
 function InteriorSpawner:GetGlobalInstance()
-    if self.globalInstance then
+    if self.globalInstance and self.globalInstance:IsValid() then
         return self.globalInstance
     end
     local pos = self:GetPos()
@@ -109,7 +109,7 @@ function InteriorSpawner:OnSave()
         count = self.count,
     }
     local ents = {}
-    if self.globalInstance then
+    if self.globalInstance and self.globalInstance:IsValid() then
         data.globalInstance = self.globalInstance.GUID
         table.insert(ents, self.globalInstance.GUID)
     end
@@ -122,11 +122,8 @@ function InteriorSpawner:OnLoad(data)
 end
 
 function InteriorSpawner:LoadPostPass(newents, data)
-    if data and data.globalInstance then
+    if data and data.globalInstance and newents[data.globalInstance] then
         self.globalInstance = newents[data.globalInstance].entity
-    end
-    if data.count then
-        self.count = data.count
     end
 end
 

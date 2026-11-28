@@ -66,10 +66,14 @@ end)
 -- ============================================================================
 
 AddPrefabPostInit("forest", function(inst)
-    inst:AddComponent("ling_interiorspawner")
+    if TheWorld.ismastersim then
+        inst:AddComponent("ling_interiorspawner")
+    end
 end)
 AddPrefabPostInit("cave", function(inst)
-    inst:AddComponent("ling_interiorspawner")
+    if TheWorld.ismastersim then
+        inst:AddComponent("ling_interiorspawner")
+    end
 end)
 
 -- ============================================================================
@@ -178,6 +182,17 @@ end)
 
 local _ling_wasIndoors = false
 
+local function SetWeatherSoundVolume(volume)
+    if TheWorld.SoundEmitter then
+        TheWorld.SoundEmitter:SetVolume("rain", volume)
+    end
+    if TheFocalPoint and TheFocalPoint.SoundEmitter then
+        TheFocalPoint.SoundEmitter:SetVolume("treerainsound", volume)
+        TheFocalPoint.SoundEmitter:SetVolume("umbrellarainsound", volume)
+        TheFocalPoint.SoundEmitter:SetVolume("barriersound", volume)
+    end
+end
+
 AddClassPostConstruct("components/weather", function(self)
     if TheWorld.ismastersim then return end
 
@@ -188,13 +203,16 @@ AddClassPostConstruct("components/weather", function(self)
             local isIndoors = IsInteriorZ(z)
 
             if isIndoors then
-                -- 刚进入室内：一次性清理所有天气音效
-                if not _ling_wasIndoors and TheWorld.SoundEmitter then
-                    TheWorld.SoundEmitter:KillAllSounds()
+                -- 保留天气音效句柄，离开室内时恢复音量。
+                if not _ling_wasIndoors then
+                    SetWeatherSoundVolume(0)
                 end
                 _ling_wasIndoors = true
                 return -- 跳过整个天气更新（不产生新音效/粒子）
             else
+                if _ling_wasIndoors then
+                    SetWeatherSoundVolume(1)
+                end
                 _ling_wasIndoors = false
             end
         end
@@ -209,7 +227,11 @@ end)
 -- ============================================================================
 
 local function OnDirtyCameraAnchor(inst)
+    if inst ~= ThePlayer then
+        return
+    end
     local anchor = inst.ling_netvarCameraAnchor:value()
+    local mist = inst.HUD and inst.HUD.ling_cloud_pavilion_mist
     if anchor ~= nil then
         TheCamera:SetTarget(anchor)
         TheCamera:SetControllable(false)
@@ -217,18 +239,22 @@ local function OnDirtyCameraAnchor(inst)
         TheCamera:SetDistance(21.5)
         TheCamera.targetoffset = Vector3(2, 1.5, 0)
         TheCamera:Snap()
-        local _ = inst and inst.HUD and inst.HUD.ling_cloud_pavilion_mist:CloudIdle()
+        if mist then
+            mist:CloudIdle()
+        end
     else
         TheCamera:SetControllable(true)
         TheCamera:SetDefault()
         TheCamera:SetTarget(TheFocalPoint)
         TheCamera:Snap()
-        local _ = inst and inst.HUD and inst.HUD.ling_cloud_pavilion_mist:CloudOut()
+        if mist then
+            mist:CloudOut()
+        end
     end
 end
 
 local function OnDirtyCloudPavilionMist(inst)
-    if not inst or not inst.HUD or not inst.HUD.ling_cloud_pavilion_mist then
+    if inst ~= ThePlayer or not inst.HUD or not inst.HUD.ling_cloud_pavilion_mist then
         return
     end
     if inst.ling_netvarCloudPavilionMist:value() then
@@ -248,6 +274,13 @@ AddPlayerPostInit(function(inst)
     if not TheNet:IsDedicated() then
         inst:ListenForEvent("DirtyCameraAnchor", OnDirtyCameraAnchor)
         inst:ListenForEvent("DirtyCloudPavilionMist", OnDirtyCloudPavilionMist)
+        inst:ListenForEvent("playeractivated", function()
+            if inst.ling_netvarCameraAnchor:value() ~= nil then
+                OnDirtyCameraAnchor(inst)
+            elseif inst.ling_netvarCloudPavilionMist:value() then
+                OnDirtyCloudPavilionMist(inst)
+            end
+        end)
     end
 
     if not TheWorld.ismastersim then return end
@@ -295,8 +328,21 @@ end)
 -- 睡袋传送（进出云山亭）
 -- ============================================================================
 
+local function CancelCloudPavilionTransfer(self)
+    if self._ling_transfer_task ~= nil then
+        self._ling_transfer_task:Cancel()
+        self._ling_transfer_task = nil
+    end
+    if self._ling_enter_task ~= nil then
+        self._ling_enter_task:Cancel()
+        self._ling_enter_task = nil
+    end
+    if self.inst.ling_netvarCloudPavilionMist ~= nil and not IsEntityInCloudPavilion(self.inst) then
+        self.inst.ling_netvarCloudPavilionMist:set(false)
+    end
+end
+
 AddComponentPostInit("sleepingbaguser", function(self)
-    self._ling_transfer_task = nil
     local _DoSleep = self.DoSleep
     function self:DoSleep(bed)
         if not TheWorld.ismastershard then
@@ -308,28 +354,34 @@ AddComponentPostInit("sleepingbaguser", function(self)
         if not self.inst.components.ling_cloud_pavilion_transfer then
             return _DoSleep(self, bed)
         end
+        CancelCloudPavilionTransfer(self)
         local res = { _DoSleep(self, bed) }
+        if self.inst.sleepingbag ~= bed or IsEntityInCloudPavilion(self.inst) then
+            return unpack(res)
+        end
         local timeout = math.random(4, 6)
-        self._ling_transfer_task = nil
         if self.inst.ling_netvarCloudPavilionMist ~= nil then
             self._ling_transfer_task = self.inst:DoTaskInTime(math.max(timeout - 3, 0), function()
+                self._ling_transfer_task = nil
                 if self.inst.ling_netvarCloudPavilionMist ~= nil then
                     self.inst.ling_netvarCloudPavilionMist:set(true)
                 end
             end)
         end
-        self.inst:DoTaskInTime(timeout, function()
-            if not self.inst.sleepingbag then
-                if self._ling_transfer_task ~= nil then
-                    self._ling_transfer_task:Cancel()
-                    self._ling_transfer_task = nil
-                    self.inst.ling_netvarCloudPavilionMist:set(false)
-                end
+        self._ling_enter_task = self.inst:DoTaskInTime(timeout, function()
+            self._ling_enter_task = nil
+            if self.inst.sleepingbag ~= bed then
+                CancelCloudPavilionTransfer(self)
                 return
             end
-            self.inst.components.ling_cloud_pavilion_transfer:EnterCloudPavilion()
+            if not self.inst.components.ling_cloud_pavilion_transfer:EnterCloudPavilion() then
+                CancelCloudPavilionTransfer(self)
+                return
+            end
             self.inst:DoTaskInTime(CONSTANTS.LING_TRANSFER_FADE_TIME, function()
-                self.inst.AnimState:PlayAnimation("bedroll_sleep_loop", true)
+                if self.inst.sleepingbag == bed then
+                    self.inst.AnimState:PlayAnimation("bedroll_sleep_loop", true)
+                end
                 self.inst:Show()
             end)
         end)
@@ -346,15 +398,7 @@ AddComponentPostInit("sleepingbaguser", function(self)
         if not self.inst.components.ling_cloud_pavilion_transfer then
             return _DoWakeUp(self, nostatechange)
         end
-        if self.inst.ling_netvarCloudPavilionMist ~= nil then
-            if self._ling_transfer_task ~= nil then
-                self._ling_transfer_task:Cancel()
-                self._ling_transfer_task = nil
-            end
-            if not IsEntityInCloudPavilion(self.inst) then
-                self.inst.ling_netvarCloudPavilionMist:set(false)
-            end
-        end
+        CancelCloudPavilionTransfer(self)
         return _DoWakeUp(self, nostatechange)
     end
 end)

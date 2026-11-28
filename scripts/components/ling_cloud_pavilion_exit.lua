@@ -13,7 +13,7 @@ function LingCloudPavilionExit:ExitCloudPavilion(doer)
     if not doer.components.ling_cloud_pavilion_transfer then
         return
     end
-    doer.components.ling_cloud_pavilion_transfer:ExitCloudPavilion()
+    return doer.components.ling_cloud_pavilion_transfer:ExitCloudPavilion()
 end
 
 return LingCloudPavilionExit

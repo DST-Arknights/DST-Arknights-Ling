@@ -286,7 +286,10 @@ function LingGuardPlant:StartPlanting()
         plant_club.components.container:Close(leader)
     end
     -- 移除容器里的第一个种子物品
-    plant_club.components.container:RemoveItemBySlot(1)
+    local consumed_seed = plant_club.components.container:RemoveItemBySlot(1)
+    if consumed_seed then
+        consumed_seed:Remove()
+    end
 end
 
 -- 收获所有作物（等级变更时调用）

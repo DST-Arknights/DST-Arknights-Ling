@@ -162,14 +162,11 @@ local function CreateFixedRangedWeapon(owner)
     ent:AddComponent("weapon")
     ent.components.weapon:SetRange(2, (owner and owner._ling_ranged_range) or 15)
     ent.components.weapon:SetProjectile("bishop_charge")
-    ent.components.weapon:SetDamage(function(attacker, target)
+    ent.components.weapon:SetDamage(function(weapon, attacker, target)
         return (attacker.components.combat and attacker.components.combat.defaultdamage) or 20
     end)
 
     ent._owner = owner
-    owner:ListenForEvent("onremove", function()
-        if ent and ent:IsValid() then ent:Remove() end
-    end)
     return ent
 end
 

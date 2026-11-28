@@ -52,7 +52,7 @@ QQ群: 666511586
 欢迎大家积极参与!]]
 })
 author = "让 望月心灵"
-forumthread = "https://github.com/TohsakaKuro/DST-Arknights-Typhon/issues"
+forumthread = "https://github.com/DST-Arknights/DST-Arknights-Ling/issues"
 
 api_version = 10
 

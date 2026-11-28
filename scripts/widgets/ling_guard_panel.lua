@@ -215,7 +215,10 @@ function LingGuardPanel:_UpdateWorkSelectorY(use_animation, callback, open_overr
     self.work_selector:CancelMoveTo()
 
     local is_guard = (self.current_active_mode == GUARD_BEHAVIOR_MODE.GUARD)
-    local is_open = (open_override ~= nil) and open_override or self.work_selector.is_open
+    local is_open = open_override
+    if is_open == nil then
+        is_open = self.work_selector.is_open
+    end
     
     local target_y = is_guard and (WORK_SELECTOR_ANCHOR.y + COMMON_ACTIVE_DROP) or WORK_SELECTOR_HIDDEN_Y
     if is_guard and is_open then target_y = target_y + WORK_OPEN_EXTRA_DROP end
@@ -287,12 +290,9 @@ function LingGuardPanel:_DoSetBehaviorMode(mode, use_animation)
     -- 如果从守模式切走且工作台开着，先关工作台
     if self.current_active_mode == GUARD_BEHAVIOR_MODE.GUARD and mode ~= GUARD_BEHAVIOR_MODE.GUARD
        and self.work_selector and self.work_selector.is_open then
-        self.work_selector:Close(true, function()
-            self:DoActivateModeButton(mode, use_animation)
-        end)
-    else
-        self:DoActivateModeButton(mode, use_animation)
+        self.work_selector:Close(use_animation)
     end
+    self:DoActivateModeButton(mode, use_animation)
 end
 
 function LingGuardPanel:DoActivateModeButton(mode, use_animation)
@@ -315,7 +315,7 @@ function LingGuardPanel:DoActivateModeButton(mode, use_animation)
         local h = self:_GetButtonTargetHeight(btn, "active")
         
         self:_AnimateButtonContainer(btn, h, use_animation, function()
-            if mode == GUARD_BEHAVIOR_MODE.GUARD then
+            if mode == GUARD_BEHAVIOR_MODE.GUARD and self.current_active_mode == mode then
                 -- 弦惊(elite)不显示工作模式
                 local is_elite = self.guard and self.guard.prefab == "ling_guard_elite"
                 if is_elite then 
@@ -330,12 +330,17 @@ function LingGuardPanel:DoActivateModeButton(mode, use_animation)
 
     -- 处理工作台隐藏逻辑
     if old_mode == GUARD_BEHAVIOR_MODE.GUARD and mode ~= GUARD_BEHAVIOR_MODE.GUARD then
-        self:_UpdateWorkSelectorY(use_animation, function() self.work_selector:Hide() end)
+        self:_UpdateWorkSelectorY(use_animation, function()
+            if self.current_active_mode ~= GUARD_BEHAVIOR_MODE.GUARD then
+                self.work_selector:Hide()
+            end
+        end)
     end
 end
 
 function LingGuardPanel:SyncWorkMode(mode)
     -- 记录待同步的 work_mode
+    self._synced_work_mode = mode
     self._pending_sync.work_mode = mode
     self:_ScheduleSync()
 end
@@ -353,6 +358,9 @@ function LingGuardPanel:_DoSyncWorkMode(mode)
         if self.work_selector.is_open then
             self.work_selector:Close(true)
         end
+        if self.current_active_mode == GUARD_BEHAVIOR_MODE.GUARD then
+            self:AfterWorkSelectorClose()
+        end
         return
     end
 
@@ -366,11 +374,14 @@ function LingGuardPanel:_DoSyncWorkMode(mode)
         -- 先触发 before_open_callback 来处理 panel 的按钮动画
         if self.work_selector.before_open_callback then
             self.work_selector.before_open_callback(function()
+                if self.current_active_mode ~= GUARD_BEHAVIOR_MODE.GUARD or self._synced_work_mode ~= mode then
+                    return
+                end
                 -- panel 动画完成后，打开 workui
                 self.work_selector:UpdateWorkSwitchHoverText()
                 self.work_selector:Open(true, function()
                     -- workui 打开动画完成后，再激活工作模式
-                    if self.work_selector and self.work_selector.is_open then
+                    if self.work_selector and self.work_selector.is_open and self._synced_work_mode == mode then
                         self.work_selector:ActiveWorkMode(mode, true, true)
                     end
                 end)
@@ -379,7 +390,7 @@ function LingGuardPanel:_DoSyncWorkMode(mode)
             -- 如果没有 before_open_callback，直接打开
             self.work_selector:UpdateWorkSwitchHoverText()
             self.work_selector:Open(true, function()
-                if self.work_selector and self.work_selector.is_open then
+                if self.work_selector and self.work_selector.is_open and self._synced_work_mode == mode then
                     self.work_selector:ActiveWorkMode(mode, true, true)
                 end
             end)

@@ -131,27 +131,39 @@ end
 local autoCloseSymbol = Symbol("AutoClose")
 
 local function TurnOff(inst)
+    if inst.turn_on_task then
+        inst.turn_on_task:Cancel()
+        inst.turn_on_task = nil
+    end
     inst[autoCloseSymbol] = true
     inst.components.machine:TurnOff()
     inst[autoCloseSymbol] = nil
 end
 
-local function MachineTurnOffCallback(inst)
-    if not inst[autoCloseSymbol] and GetLanternState(inst) == LANTERN_STATE.GROUND and TheWorld.state.isnight then
-        inst._auto_turnon_at_night = false
-    end
-    -- 移除烟雾效果
+local function Extinguish(inst)
     RemoveSmoke(inst)
     inst.components.fueled:StopConsuming()
     local light = GetLight(inst)
     light:Enable(false)
 end
 
+local function MachineTurnOffCallback(inst)
+    if not inst[autoCloseSymbol] and GetLanternState(inst) == LANTERN_STATE.GROUND and TheWorld.state.isnight then
+        inst._auto_turnon_at_night = false
+    end
+    Extinguish(inst)
+end
+
 local function TurnOn(inst)
-    inst.components.machine:TurnOn()
+    if not inst.components.fueled:IsEmpty() then
+        inst.components.machine:TurnOn()
+    end
 end
 
 local function MachineTurnOnCallback(inst)
+    if inst.components.fueled:IsEmpty() then
+        return
+    end
     inst._auto_turnon_at_night = true
     -- 检查是否是在地面打开的
     if GetLanternState(inst) == LANTERN_STATE.GROUND then
@@ -256,7 +268,8 @@ local function OnDropped(inst)
     if not inst.turn_on_task then
         inst.turn_on_task = inst:DoTaskInTime(0, function()
             inst.turn_on_task = nil
-            if not inst:IsLightGreaterThan(LING_LANTERN_CONFIG.LIGHT_MIN_AMBIENT) then
+            if GetLanternState(inst) == LANTERN_STATE.GROUND
+                and not inst:IsLightGreaterThan(LING_LANTERN_CONFIG.LIGHT_MIN_AMBIENT) then
                 TurnOn(inst)
             end
         end)
@@ -306,7 +319,8 @@ local function OnEquipToModel(inst, owner, from_ground)
 end
 
 local function OnFuelEmpty(inst)
-    inst:RemoveTag("fueldepleted")
+    -- 保留开关状态，补充燃料时恢复照明。
+    Extinguish(inst)
     -- 通知装备者火把燃尽
     if inst.components.equippable and inst.components.equippable:IsEquipped() then
         local owner = inst.components.inventoryitem.owner
@@ -320,6 +334,9 @@ local function OnFuelEmpty(inst)
 end
 
 local function OnFuelUpdate(inst)
+    if inst.components.fueled:IsEmpty() then
+        Extinguish(inst)
+    end
     UpdateLightSystem(inst)
     UpdateWeaponDamage(inst)
 end
@@ -327,7 +344,7 @@ end
 local function OnRefueled(inst, fuel_value)
     -- 如果已经打开, 开始燃烧
     if inst.components.machine:IsOn() then
-        inst.components.fueled:StartConsuming()
+        TurnOn(inst)
     end
 end
 
@@ -361,10 +378,8 @@ local function OnLoad(inst, data)
     end
 end
 
-local function OnSave(inst)
-    return {
-        ground_turnon = inst._auto_turnon_at_night,
-    }
+local function OnSave(inst, data)
+    data.ground_turnon = inst._auto_turnon_at_night
 end
 
 -- ========== 主预制体构造函数 ==========
@@ -424,7 +439,6 @@ local function CreateLingLantern()
 
     -- 燃料组件
     inst:AddComponent("fueled")
-    inst:DoTaskInTime(1, function() inst:RemoveTag("fueldepleted") end)
     inst.components.fueled:InitializeFuelLevel(LING_LANTERN_CONFIG.FUEL_MAX)
     inst.components.fueled.fueltype = FUELTYPE.NIGHTMARE
     inst.components.fueled.accepting = true

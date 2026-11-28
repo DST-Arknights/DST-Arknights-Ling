@@ -43,7 +43,7 @@ local function OnAttached(inst, target)
   if not target.components.planardefense then
     target:AddComponent("planardefense")
   end
-  target.components.planardefense:SetBaseDefense(LING_TREASURE_BUFF_BASE_PLANAR_DEFENSE)
+  target.components.planardefense:AddBonus(inst, LING_TREASURE_BUFF_BASE_PLANAR_DEFENSE)
   if not target.components.grue then
     target:AddComponent("grue")
   end
@@ -54,7 +54,7 @@ end
 local function OnDetached(inst, target)
   ArkLogger:Debug("ling_dream_island_buff OnDetached")
   if target.components.planardefense then
-    target.components.planardefense:SetBaseDefense(0)
+    target.components.planardefense:RemoveBonus(inst)
   end
   if target.components.grue then
     target.components.grue:RemoveImmunity(GRUE_IMMUNITY)

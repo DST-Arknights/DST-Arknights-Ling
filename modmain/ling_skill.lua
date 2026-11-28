@@ -42,6 +42,7 @@ local function OnSkill1ActivateEffect(skill)
   -- 攻速增加
   inst.components.combat.attackspeedmodifiers:SetModifier(inst, skill:GetLevelParams().attackSpeed,
     SKILL1_DAMAGE_MULTIPLIER_SOURCE)
+  inst.components.combat.truedamagemultipliers:SetModifier(inst, 1, SKILL1_DAMAGE_MULTIPLIER_SOURCE)
   if inst.components.ling_summon_manager then
     inst.components.ling_summon_manager:OptionalAllGuard(function(guard)
       if guard.components.ling_guard_skill then
@@ -56,6 +57,7 @@ local function OnSkill1Deactivate(skill)
   -- 伤害恢复
   inst.components.combat.externaldamagemultipliers:RemoveModifier(inst, SKILL1_DAMAGE_MULTIPLIER_SOURCE)
   inst.components.combat.attackspeedmodifiers:RemoveModifier(inst, SKILL1_DAMAGE_MULTIPLIER_SOURCE)
+  inst.components.combat.truedamagemultipliers:RemoveModifier(inst, SKILL1_DAMAGE_MULTIPLIER_SOURCE)
   if inst.components.ling_summon_manager then
     inst.components.ling_summon_manager:OptionalAllGuard(function(guard)
       if guard.components.ling_guard_skill then
@@ -70,20 +72,23 @@ local AREAATTACK_EXCLUDETAGS = { "noauradamage", "INLIMBO", "notarget", "noattac
 local function OnSkill2Install(skill)
   if skill.inst.components.combat then
     skill:HookFunction(skill.inst.components.combat, "DoAttack", function (next, self, target, weapon, ...)
+      target = target or self.target
       local weapon = weapon or self.inst.components.combat:GetWeapon()
       local activated = false
-      if weapon and weapon.prefab == "ling_lantern" then
+      if weapon and weapon.prefab == "ling_lantern" and target ~= nil and target:IsValid() then
         activated = skill:TryActivate()
       end
       next(self, target, weapon, ...)
-      if activated then
+      if activated and target:IsValid() then
         local x, y, z = target.Transform:GetWorldPosition()
         local params = skill:GetLevelParams()
         local AOEarc = params.AOEarc
         local shackleTime = params.shackleTime
         local targets = TheSim:FindEntities(x, y, z, AOEarc, { "_combat" }, AREAATTACK_EXCLUDETAGS)
-        for _, target in ipairs(targets) do
-          ApplyControl(target, "ling_skill2_shackle", shackleTime)
+        for _, candidate in ipairs(targets) do
+          if candidate ~= self.inst and self:IsValidTarget(candidate) then
+            ApplyControl(candidate, "ling_skill2_shackle", shackleTime)
+          end
         end
         self.inst.components.combat:DoAreaAttack(target, AOEarc, weapon, nil, nil, AREAATTACK_EXCLUDETAGS)
       end
@@ -127,7 +132,7 @@ local function OnSkill3ActivateEffect(skill)
   local damageMultiplier = skill:GetLevelParams().damageMultiplier
   inst.components.combat.externaldamagemultipliers:SetModifier(inst, damageMultiplier, SKILL3_DAMAGE_MULTIPLIER_SOURCE)
   -- 护甲增加
-  local damageTakenMultiplier = skill:GetLevelParams().damageTakenMultiplier
+  local damageTakenMultiplier = skill:GetLevelParams().damageAbsorption
   inst.components.combat.externaldamagetakenmultipliers:SetModifier(inst, damageTakenMultiplier,
     SKILL3_DAMAGE_MULTIPLIER_SOURCE)
   if inst.components.ling_summon_manager then

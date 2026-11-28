@@ -3,10 +3,10 @@ local ANIM_SMOKE_TEXTURE = "fx/animsmoke.tex"
 
 local REVEAL_SHADER = "shaders/vfx_particle_reveal.ksh"
 
-local COLOUR_ENVELOPE_NAME_SMOKE = "thurible_colourenvelope_smoke"
-local SCALE_ENVELOPE_NAME_SMOKE = "thurible_scaleenvelope_smoke"
-local COLOUR_ENVELOPE_NAME_HAND = "thurible_colourenvelope_hand"
-local SCALE_ENVELOPE_NAME_HAND = "thurible_scaleenvelope_hand"
+local COLOUR_ENVELOPE_NAME_SMOKE = "ling_lantern_colourenvelope_smoke"
+local SCALE_ENVELOPE_NAME_SMOKE = "ling_lantern_scaleenvelope_smoke"
+local COLOUR_ENVELOPE_NAME_HAND = "ling_lantern_colourenvelope_hand"
+local SCALE_ENVELOPE_NAME_HAND = "ling_lantern_scaleenvelope_hand"
 
 local assets =
 {

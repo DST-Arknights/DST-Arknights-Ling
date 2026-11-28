@@ -3,7 +3,7 @@ require "prefabutil"
 local assets =
 {
     Asset("ANIM", "anim/ling_desk.zip"),
-    Asset("Atlas", "images/map_icons/ling_desk.xml"),
+    Asset("ATLAS", "images/map_icons/ling_desk.xml"),
 }
 
 local prefabs =
@@ -29,6 +29,7 @@ local function onhit(inst)
 end
 
 local function onturnoff(inst)
+    inst.SoundEmitter:KillSound("idlesound")
     if not inst:HasTag("burnt") then
         inst.AnimState:PushAnimation("idle", false)
     end

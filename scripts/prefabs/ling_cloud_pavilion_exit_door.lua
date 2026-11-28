@@ -9,7 +9,7 @@ local function StartTravelSound(inst, doer)
 end
 
 local function OnHaunt(inst, haunter)
-    inst.components.teleporter:Activate(haunter)
+    return inst.components.ling_cloud_pavilion_exit:ExitCloudPavilion(haunter)
 end
 
 local function OnSave(inst, data)

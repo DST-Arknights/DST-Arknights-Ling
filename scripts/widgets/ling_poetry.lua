@@ -17,7 +17,7 @@ local LingPoetryBadge = Class(Badge, function(self, owner)
   self.position_loaded = false
 
   -- 双击检测相关
-  self.last_click_time = 0
+  self.last_click_time = nil
   self.double_click_threshold = 0.5  -- 双击时间阈值（秒）
 
   -- 屏幕边界检查相关
@@ -38,7 +38,7 @@ local LingPoetryBadge = Class(Badge, function(self, owner)
   self.buttons = {}
   self.slot_buttons = {} -- 存储槽位按钮的映射，key为slot_index
   self.last_slot_count = 0 -- 记录上次的槽位数量，用于检测变化
-  self.owner:DoTaskInTime(0, function()
+  self.inst:DoTaskInTime(0, function()
     local poe_rep_state = self.owner.replica.ling_poetry and self.owner.replica.ling_poetry.state
     if poe_rep_state then
       self:SetMax(poe_rep_state.max_poetry)
@@ -279,9 +279,12 @@ end
 -- 加载保存的位置
 function LingPoetryBadge:LoadPosition()
   TheSim:GetPersistentString(self.save_key, function(load_success, str)
+    if not self.inst:IsValid() then return end
     if load_success and str and str ~= "" then
       local success, save_data = pcall(function() return json.decode(str) end)
-      if success and save_data and save_data.x and save_data.y then
+      if success and type(save_data) == "table"
+        and type(save_data.x) == "number" and type(save_data.y) == "number"
+        and (save_data.z == nil or type(save_data.z) == "number") then
         -- 延迟设置位置，确保父级组件已经初始化完成
         self.inst:DoTaskInTime(0.1, function()
           -- 检查位置是否在屏幕边界内，如果不在则修正
@@ -305,26 +308,20 @@ function LingPoetryBadge:ResetPosition()
   self.position_loaded = false
 
   -- 重新设置为默认位置
-  if self.parent and self.parent.heart and self.parent.stomach then
-    local heartX, heartY = self.parent.heart:GetPosition():Get()
-    local stomachX, stomachY = self.parent.stomach:GetPosition():Get()
-    local offsetX = stomachX - heartX
-    if self.parent.brain then
-      local brainX, brainY = self.parent.brain:GetPosition():Get()
-      if brainY == heartY or brainY == stomachY then
-        offsetX = stomachX - brainX
-      end
-    end
-    self:SetPosition(stomachX + offsetX, stomachY, 0)
+  local controls = self.owner.HUD and self.owner.HUD.controls
+  if self.parent and controls and controls.status then
+    local relative_pos = controls.status:GetWorldPosition() - self.parent:GetWorldPosition()
+    local parent_scale = self.parent:GetScale()
+    self:SetPosition(relative_pos.x / parent_scale.x + 80, relative_pos.y / parent_scale.y, 0)
   end
 end
 
 -- 重写鼠标按钮事件处理
 function LingPoetryBadge:OnMouseButton(button, down, x, y)
-  print("LingPoetryBadge:OnMouseButton")
-
   -- 调用父类的处理方法
-  Badge.OnMouseButton(self, button, down, x, y)
+  if Badge.OnMouseButton(self, button, down, x, y) then
+    return true
+  end
   -- 左键切换ling_guard_panel显示状态
   if button == MOUSEBUTTON_LEFT then
     if down then
@@ -350,12 +347,10 @@ function LingPoetryBadge:OnMouseButton(button, down, x, y)
     if down then
       -- 检测双击
       local current_time = GetTime()
-      local time_since_last_click = current_time - self.last_click_time
-
-      if time_since_last_click <= self.double_click_threshold then
+      if self.last_click_time and current_time - self.last_click_time <= self.double_click_threshold then
         -- 双击右键：重置位置
         self:ResetPosition()
-        self.last_click_time = 0  -- 重置点击时间，避免三击
+        self.last_click_time = nil  -- 重置点击时间，避免三击
         return true
       else
         -- 单击右键：开始拖拽

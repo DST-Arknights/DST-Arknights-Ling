@@ -155,16 +155,16 @@ end
 
 local function OnChangeArea(inst, area)
   local on_ling_island = area ~= nil and area.tags and table.contains(area.tags, "ling_dream_island")
-  if on_ling_island then
+  if on_ling_island or IsEntityInCloudPavilion(inst) then
     inst:AddDebuff("ling_dream_island_buff", "ling_dream_island_buff")
-    if not inst._visited_dream_island then
-      inst._visited_dream_island = true
-      inst:DoTaskInTime(7, function()
-        SayAndVoice(inst, "ANNOUNCE_ENTER_DREAM_ISLAND")
-      end)
-    end
   else
     inst:RemoveDebuff("ling_dream_island_buff")
+  end
+  if on_ling_island and not inst._visited_dream_island then
+    inst._visited_dream_island = true
+    inst:DoTaskInTime(7, function()
+      SayAndVoice(inst, "ANNOUNCE_ENTER_DREAM_ISLAND")
+    end)
   end
 end
 

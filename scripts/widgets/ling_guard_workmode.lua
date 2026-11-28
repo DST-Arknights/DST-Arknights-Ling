@@ -152,6 +152,7 @@ function LingGuardWorkMode:OnWorkButtonClick()
         self.after_close_callback()
       end
     end)
+    self.guard.replica.ling_guard:SetWorkMode(GUARD_WORK_MODE.NONE)
   end
 end
 
@@ -229,6 +230,7 @@ function LingGuardWorkMode:ActiveWorkMode(mode, use_animation, force)
   local current_pos = self.container:GetPosition()
   local target_pos = Vector3(target_x, current_pos.y, current_pos.z)
 
+  self.container:CancelMoveTo()
   if use_animation then
     self.container:MoveTo(current_pos, target_pos, self.MOVE_TIME)
   else
@@ -258,6 +260,7 @@ function LingGuardWorkMode:Open(use_animation, callback)
         return
     end
 
+    self.container:CancelScissorTo()
 
     -- 目标裁剪区域：覆盖整个按钮区域
     local target_scissor = self:GetAllGridScissorRange()
@@ -290,6 +293,7 @@ function LingGuardWorkMode:Close(use_animation, callback)
         return
     end
 
+    self.container:CancelScissorTo()
     -- 记录关闭前用于动画的视觉模式
     local visual_mode = self.current_active_mode
     -- 起始裁剪区域：覆盖整个按钮区域（以关闭前状态计算）
@@ -315,7 +319,6 @@ function LingGuardWorkMode:Close(use_animation, callback)
       self:_SyncScissorWithState()
       if callback then callback() end
     end
-    self.guard.replica.ling_guard:SetWorkMode(GUARD_WORK_MODE.NONE)
 end
 
 -- 更新工作按钮的 hovertext（映射表实现，避免分支）
