@@ -1,4 +1,10 @@
 # 版本更新记录
+## v1.3.6 (2026-11-28)
+
+- 进出云山亭时使用游戏的物理传送接口。
+---
+- Entering and leaving Cloud Pavilion now uses the game's physics teleport API.
+
 ## v1.3.5 (2026-10-05)
 
 - 召唤物击杀现在会与玩家共享 kill currency 和经验奖励。

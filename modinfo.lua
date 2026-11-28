@@ -8,25 +8,23 @@ name = T({
     en = "Ling",
     zh = "令"
 })
-version = "1.3.5"
+version = "1.3.6"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v1.3.6 (2026-11-28)
+- Entering and leaving Cloud Pavilion now uses the game's physics teleport API.
+---
 v1.3.5 (2026-10-05)
 - Summon kills now share kill currency and experience rewards with the player.
----
-v1.3.4 (2026-09-26)
-- Added Japanese, Mandarin, dialect, and Korean random chatter voices with short, synchronized playback across clients
-- Added guard disappearance handling and improved guard management when switching characters
 ]]
 
 local UPDATE_ZH = [[
+v1.3.6 (2026-11-28)
+- 进出云山亭时使用游戏的物理传送接口。
+---
 v1.3.5 (2026-10-05)
 - 召唤物击杀现在会与玩家共享 kill currency 和经验奖励。
----
-v1.3.4 (2026-09-26)
-- 新增 Japanese、Mandarin、dialect、Korean 多语言随机闲聊语音，并优化为短句随机播放且多端同步
-- 新增守卫消失处理，优化角色换人时的守卫管理
 ]]
 
 description = T({
