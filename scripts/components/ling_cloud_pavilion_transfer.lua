@@ -35,7 +35,7 @@ local function Teleport(inst, targetPos)
     end)
   end
   inst:DoTaskInTime(CONSTANTS.LING_TRANSFER_FADE_TIME, function()
-    inst.Transform:SetPosition(targetPos.x, targetPos.y, targetPos.z)
+    inst.Physics:Teleport(targetPos.x, targetPos.y, targetPos.z)
     inst:SnapCamera()
     inst:ScreenFade(true, CONSTANTS.LING_TRANSFER_FADE_TIME)
     if inst.components.fader then
