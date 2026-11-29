@@ -1,5 +1,6 @@
 require("stategraphs/commonstates")
 local CONSTANTS = require("ark_constants_ling")
+local Targeting = rawget(_G, "ArkTargeting")
 
 -------------------------------------------------------------------
 -- 弦惊形态 AOE 岩刺攻击（类似 deerclops 的满地攻击）
@@ -11,22 +12,21 @@ local AREAATTACK_MUST_TAGS = { "_combat" }
 
 -- 在指定位置执行 AOE 伤害
 local function DoRockSpikeAOE(inst, x, z, data)
-    if inst.components.combat == nil then return end
-    inst.components.combat.ignorehitrange = true
+    local combat = inst.components.combat
+    if Targeting == nil or combat == nil then return end
+    local ignorehitrange = combat.ignorehitrange
+    combat.ignorehitrange = true
     local ents = TheSim:FindEntities(x, 0, z, ROCKSPIKE_RADIUS + 0.5, AREAATTACK_MUST_TAGS, AREA_EXCLUDE_TAGS)
-    for i, v in ipairs(ents) do
-        if not data.targets[v] and v:IsValid() and not v:IsInLimbo() and
-            not (v.components.health ~= nil and v.components.health:IsDead()) and
-            v ~= inst
-        then
+    for _, v in ipairs(ents) do
+        if not data.targets[v] and Targeting.CanHit(inst, v) then
             local range = ROCKSPIKE_RADIUS + v:GetPhysicsRadius(0)
-            if v:GetDistanceSqToPoint(x, 0, z) < range * range and inst.components.combat:CanTarget(v) then
-                inst.components.combat:DoAttack(v)
+            if v:GetDistanceSqToPoint(x, 0, z) < range * range then
+                combat:DoAttack(v)
                 data.targets[v] = true
             end
         end
     end
-    inst.components.combat.ignorehitrange = false
+    combat.ignorehitrange = ignorehitrange
 end
 
 -- 在指定位置生成岩刺特效
@@ -238,7 +238,11 @@ local states =
                     if is_xiaoyao and inst._ling_fixed_weapon and inst._ling_fixed_weapon:IsValid() then
                         weapon = inst._ling_fixed_weapon
                     end
-                    inst.components.combat:DoAttack(inst.sg.statemem.target, weapon)
+                    local combat = inst.components.combat
+                    local target = inst.sg.statemem.target or combat.target
+                    if Targeting ~= nil and Targeting.CanHit(inst, target) then
+                        combat:DoAttack(target, weapon)
+                    end
                 end
                 -- 弦惊形态的伤害由 SpawnEliteRockSpikeFx 中的 DoRockSpikeAOE 处理
             end),

@@ -4,6 +4,9 @@ GLOBAL.setmetatable(env, {
   end
 })
 assert(ARK_ITEM_PACKAGE_LOADED, "请安装前置模组: 源枢\n please install the required mod: Arknights: Nexus\n[https://steamcommunity.com/sharedfiles/filedetails/?id=3677284770]")
+if ArkTargeting == nil then
+  print("[Ling] 请升级源枢以启用守卫与技能索敌。 Update Arknights: Nexus to enable guard and skill targeting.")
+end
 
 -- 加载语言文件
 -- 特殊的文件表, 只有中文的时候才加载这个

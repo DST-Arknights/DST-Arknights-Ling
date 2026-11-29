@@ -1,4 +1,5 @@
 local ARK_CONSTANTS = require("ark_constants")
+local Targeting = rawget(_G, "ArkTargeting")
 
 RegisterControlDefinition("ling_skill2_shackle", {
   duration = 1.5,
@@ -69,28 +70,35 @@ end
 
 local AREAATTACK_EXCLUDETAGS = { "noauradamage", "INLIMBO", "notarget", "noattack", "flight", "invisible", "playerghost",
   "ling_summon" }
+local function CanSkill2AreaAttack(target, source)
+  return Targeting.CanHit(source, target)
+end
+
 local function OnSkill2Install(skill)
   if skill.inst.components.combat then
     skill:HookFunction(skill.inst.components.combat, "DoAttack", function (next, self, target, weapon, ...)
       target = target or self.target
       local weapon = weapon or self.inst.components.combat:GetWeapon()
       local activated = false
-      if weapon and weapon.prefab == "ling_lantern" and target ~= nil and target:IsValid() then
+      if Targeting ~= nil and weapon and weapon.prefab == "ling_lantern" and Targeting.CanHit(self.inst, target) then
         activated = skill:TryActivate()
       end
       next(self, target, weapon, ...)
       if activated and target:IsValid() then
-        local x, y, z = target.Transform:GetWorldPosition()
         local params = skill:GetLevelParams()
         local AOEarc = params.AOEarc
         local shackleTime = params.shackleTime
-        local targets = TheSim:FindEntities(x, y, z, AOEarc, { "_combat" }, AREAATTACK_EXCLUDETAGS)
+        local targets = Targeting.FindHitTargets(self.inst, {
+          center = target:GetPosition(),
+          radius = AOEarc,
+          filter = function(_, candidate) return not candidate:HasAnyTag(unpack(AREAATTACK_EXCLUDETAGS)) end,
+        })
         for _, candidate in ipairs(targets) do
-          if candidate ~= self.inst and self:IsValidTarget(candidate) then
+          if Targeting.CanHit(self.inst, candidate) then
             ApplyControl(candidate, "ling_skill2_shackle", shackleTime)
           end
         end
-        self.inst.components.combat:DoAreaAttack(target, AOEarc, weapon, nil, nil, AREAATTACK_EXCLUDETAGS)
+        self:DoAreaAttack(target, AOEarc, weapon, CanSkill2AreaAttack, nil, AREAATTACK_EXCLUDETAGS)
       end
     end)
   end

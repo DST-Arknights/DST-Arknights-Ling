@@ -1,5 +1,6 @@
 local CONSTANTS = require("ark_constants_ling")
 local getGuardConfig = require("ling_guard_config").getGuardConfig
+local Targeting = rawget(_G, "ArkTargeting")
 
 local MUST_TAGS = {"_combat"}
 local EXCLUDE_TAGS = {"playerghost", "INLIMBO", "player", "companion", "wall", "ling_summon"}
@@ -58,79 +59,19 @@ local function find_ents_near_leader_cached(leader, radius)
   return filtered
 end
 
--- 友军判定：守卫本体、同阵营召唤物、同主人的随从、自己的随从
-local function IsFriendlyToGuard(inst, guy)
-  if guy == nil or not guy:IsValid() then
-    return true
-  end
-  if guy == inst then
-    return true
-  end
-  if guy:HasTag("ling_summon") then
-    return true
+local function HasGuardThreat(inst, guy)
+  if guy:HasAnyTag("player", "companion", "wall", "ling_summon") then
+    return false
   end
 
   local leader = inst.components.follower and inst.components.follower.leader or nil
-  if leader ~= nil then
-    if guy == leader then
-      return true
-    end
-    if guy.components and guy.components.follower and guy.components.follower.leader == leader then
-      return true
-    end
-  end
-  if guy.components and guy.components.follower and guy.components.follower.leader == inst then
-    return true
-  end
-  return false
+  local combat = guy.components.combat
+  return combat:TargetIs(inst) or (leader and combat:TargetIs(leader))
+    or guy:HasAnyTag("monster", "pirate", "merm", "wonkey")
 end
 
--- 是否为威胁：有效、可见、未死亡、可被攻击、且满足仇恨或怪物类标签
 local function IsThreatToGuard(inst, guy)
-  if not (guy and guy:IsValid()) then
-    return false
-  end
-  if guy.entity and not guy.entity:IsVisible() then
-    return false
-  end
-  if guy.components.health and guy.components.health:IsDead() then
-    return false
-  end
-  if not (inst.components.combat and inst.components.combat:CanTarget(guy)) then
-    return false
-  end
-  if IsFriendlyToGuard(inst, guy) then
-    return false
-  end
-
-  if guy:HasTag("player") then
-    return false
-  end
-  if guy:HasTag("companion") then
-    return false
-  end
-  if guy:HasTag("wall") then
-    return false
-  end
-
-  if guy:HasTag("ling_summon") then
-    return false
-  end
-
-  local leader = inst.components.follower and inst.components.follower.leader or nil
-  if guy.components and guy.components.combat then
-    if guy.components.combat:TargetIs(inst) then
-      return true
-    end
-    if leader and guy.components.combat:TargetIs(leader) then
-      return true
-    end
-  end
-
-  if guy:HasTag("monster") or guy:HasTag("pirate") or guy:HasTag("merm") or guy:HasTag("wonkey") then
-    return true
-  end
-  return false
+  return Targeting ~= nil and Targeting.CanAutoTarget(inst, guy, { threat = HasGuardThreat })
 end
 
 local function list_to_set(list)
@@ -179,7 +120,7 @@ end
 
 -- 依据规则选取目标：不同模式下按“多个范围的交集”过滤
 local function SelectTarget(inst)
-  if inst == nil or inst:IsInLimbo() then
+  if Targeting == nil or inst == nil or inst:IsInLimbo() then
     return nil
   end
   local guardConfig = getGuardConfig(inst)
@@ -208,32 +149,21 @@ local function SelectTarget(inst)
     candidates = union_lists(list_self, list_leader)
   end
 
-  -- 过滤威胁并选择最佳目标
-  local best, best_score, best_d2 = nil, math.huge, math.huge
-  for _, guy in ipairs(candidates) do
-    if IsThreatToGuard(inst, guy) then
-      -- 打分：优先正在打主人/自己，其次离主人近；无主则离自己近
-      local pri = 2
-      if guy.components and guy.components.combat then
-        if guy.components.combat:TargetIs(inst) then
-          pri = 0
-        elseif leader and guy.components.combat:TargetIs(leader) then
-          pri = 0
-        end
-      end
-      local d2 = leader and leader:GetDistanceSqToInst(guy) or inst:GetDistanceSqToInst(guy)
-      local score = pri * 10000 + d2
-      if score < best_score then
-        best, best_score, best_d2 = guy, score, d2
-      end
-    end
-  end
-  return best
+  return Targeting.FindAutoTarget(inst, {
+    candidates = candidates,
+    center = leader and leader:GetPosition() or inst:GetPosition(),
+    threat = HasGuardThreat,
+    priority = function(actor, guy)
+      -- 保留对正在攻击守卫或主人的目标的优先权，再按离主人的距离选择。
+      local combat = guy.components.combat
+      local attacking = combat:TargetIs(actor) or (leader and combat:TargetIs(leader))
+      return (attacking and 0 or -20000) - (leader or actor):GetDistanceSqToInst(guy)
+    end,
+  })
 end
 
 return {
   IsThreatToGuard = IsThreatToGuard,
-  IsFriendlyToGuard = IsFriendlyToGuard,
   SelectTarget = SelectTarget
 }
 

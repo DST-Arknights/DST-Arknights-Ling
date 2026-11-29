@@ -117,8 +117,6 @@ local function KeepTargetFn(inst, target)
     if target == nil or not target:IsValid() then return false end
     if target:HasTag("INLIMBO") then return false end
     if target.components and target.components.health and target.components.health:IsDead() then return false end
-    if not (inst.components and inst.components.combat and inst.components.combat:CanTarget(target)) then return false end
-
     if not targeting.IsThreatToGuard(inst, target) then
         return false
     end

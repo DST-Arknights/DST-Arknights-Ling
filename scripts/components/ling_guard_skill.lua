@@ -1,4 +1,4 @@
-local ling_targeting = require("ling_targeting")
+local Targeting = rawget(_G, "ArkTargeting")
 
 local skillConfig = {{
   id = 'skill1',
@@ -121,17 +121,18 @@ end
 
 function LingGuardSkill:DoAuraDamage(damage, range)
   damage = FunctionOrValue(damage, self.inst)
-  if damage <= 0 then
+  if Targeting == nil or damage <= 0 then
     return
   end
-  local x, y, z = self.inst.Transform:GetWorldPosition()
-  local ents = TheSim:FindEntities(x, y, z, range or 2, {"_combat"},
-    {"playerghost", "INLIMBO", "player", "companion", "wall", "ling_summon"})
-  for _, target in ipairs(ents) do
-    -- if ling_targeting.IsThreatToGuard(self.inst, target) then
+  local targets = Targeting.FindHitTargets(self.inst, {
+    radius = range or 2,
+    filter = function(_, target) return not target:HasAnyTag("player", "companion", "wall", "ling_summon") end,
+  })
+  for _, target in ipairs(targets) do
+    if Targeting.CanHit(self.inst, target) then
       ArkLogger:Debug("LingGuardSkill:DoAuraDamage attacking", target, damage)
-    target.components.combat:GetAttacked(self.inst, 0, nil, "ling_skill_3_aura", { true_damage = damage })
-    -- end
+      target.components.combat:GetAttacked(self.inst, 0, nil, "ling_skill_3_aura", { true_damage = damage })
+    end
   end
 end
 
