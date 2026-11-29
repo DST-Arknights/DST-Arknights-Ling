@@ -8,29 +8,31 @@ name = T({
     en = "Ling",
     zh = "令"
 })
-version = "1.3.7"
+version = "1.3.8"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v1.3.8 (2026-11-29)
+- Fixed guards choosing allies as targets. Guards still prioritize enemies attacking them or their owner.
+- Fixed Skill 2's bind and area damage, Xianjing's rock spikes, and Skill 3's aura affecting allies.
+---
 v1.3.7 (2026-11-28)
 - Cloud Pavilion now uses physics teleportation. Updated bedroll teleport cancellation and camera, mist, and rain sound transitions.
 - Updated guard slot and work mode synchronization and improved loading and resetting the Poetry badge position.
 - Corrected poem cooldown checks, Skill 2 shackle targeting, and Skill 3 damage reduction.
 - Updated light and smoke behavior when Ling's Lantern runs out of fuel and how it resumes after refueling.
----
-v1.3.6 (2026-11-28)
-- Entering and leaving Cloud Pavilion now uses the game's physics teleport API.
 ]]
 
 local UPDATE_ZH = [[
+v1.3.8 (2026-11-29)
+- 修复守卫主动索敌误选友军。守卫仍会优先对付攻击自己或主人的目标。
+- 修复二技能的禁锢和范围伤害、弦惊岩刺及三技能光环误伤友军的问题。
+---
 v1.3.7 (2026-11-28)
 - 云山亭进出改用物理传送，并调整睡袋传送的取消处理，以及镜头、云雾与雨声音效的切换。
 - 调整守卫槽位与工作模式同步，改善诗意徽章位置的加载与重置。
 - 修正诗卷冷却检查、二技能束缚目标判定和三技能减伤参数。
 - 调整令的灯笼燃尽时的照明与烟雾状态，以及补充燃料后恢复照明的逻辑。
----
-v1.3.6 (2026-11-28)
-- 进出云山亭时使用游戏的物理传送接口。
 ]]
 
 description = T({

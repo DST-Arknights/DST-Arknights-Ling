@@ -1,4 +1,12 @@
 # 版本更新记录
+## v1.3.8 (2026-11-29)
+
+- 修复守卫主动索敌误选友军。守卫仍会优先对付攻击自己或主人的目标。
+- 修复二技能的禁锢和范围伤害、弦惊岩刺及三技能光环误伤友军的问题。
+---
+- Fixed guards choosing allies as targets. Guards still prioritize enemies attacking them or their owner.
+- Fixed Skill 2's bind and area damage, Xianjing's rock spikes, and Skill 3's aura affecting allies.
+
 ## v1.3.7 (2026-11-28)
 
 - 云山亭进出改用物理传送，并调整睡袋传送的取消处理，以及镜头、云雾与雨声音效的切换。
