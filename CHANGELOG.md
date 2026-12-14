@@ -1,4 +1,10 @@
 # 版本更新记录
+## v1.3.9 (2026-12-14)
+
+- 修复令的角色语音不受游戏“音效”音量滑块与暂停静音控制的问题。
+---
+- Fixed Ling's character voices ignoring the in-game SFX volume slider and pause muting.
+
 ## v1.3.8 (2026-11-29)
 
 - 修复守卫主动索敌误选友军。守卫仍会优先对付攻击自己或主人的目标。
