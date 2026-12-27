@@ -105,9 +105,16 @@ local function OnSkill2Install(skill)
 end
 
 local SKILL2_DAMAGE_MULTIPLIER_SOURCE = "ling_skill2"
+local SKILL2_VOICE_COOLDOWN = 30
+local SKILL2_LAST_VOICE_TIME = setmetatable({}, { __mode = "k" })
 local function OnSkill2Activate(skill)
   local inst = skill.inst
-  SayAndVoice(inst, "LING_SKILL2")
+  local now = GetTime()
+  local lastVoiceTime = SKILL2_LAST_VOICE_TIME[inst]
+  if lastVoiceTime == nil or now < lastVoiceTime or (now - lastVoiceTime) >= SKILL2_VOICE_COOLDOWN then
+    SKILL2_LAST_VOICE_TIME[inst] = now
+    SayAndVoice(inst, "LING_SKILL2")
+  end
   -- 伤害增加
   local damageMultiplier = skill:GetLevelParams().damageMultiplier
   inst.components.combat.externaldamagemultipliers:SetModifier(inst, damageMultiplier, SKILL2_DAMAGE_MULTIPLIER_SOURCE)
