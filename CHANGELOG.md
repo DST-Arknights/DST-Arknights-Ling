@@ -1,4 +1,10 @@
 # 版本更新记录
+## v1.3.10 (2026-12-27)
+
+- 为令的二技能语音内置 30 秒冷却，避免频繁触发时重复播报。
+---
+- Added a built-in 30-second cooldown to Ling's Skill 2 voice line to prevent repetitive playback.
+
 ## v1.3.9 (2026-12-14)
 
 - 修复令的角色语音不受游戏“音效”音量滑块与暂停静音控制的问题。

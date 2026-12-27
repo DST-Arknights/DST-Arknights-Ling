@@ -8,25 +8,23 @@ name = T({
     en = "Ling",
     zh = "令"
 })
-version = "1.3.9"
+version = "1.3.10"
 
 -- 版本更新说明（由发布脚本自动维护，请勿手动编辑）
 local UPDATE_EN = [[
+v1.3.10 (2026-12-27)
+- Added a built-in 30-second cooldown to Ling's Skill 2 voice line to prevent repetitive playback.
+---
 v1.3.9 (2026-12-14)
 - Fixed Ling's character voices ignoring the in-game SFX volume slider and pause muting.
----
-v1.3.8 (2026-11-29)
-- Fixed guards choosing allies as targets. Guards still prioritize enemies attacking them or their owner.
-- Fixed Skill 2's bind and area damage, Xianjing's rock spikes, and Skill 3's aura affecting allies.
 ]]
 
 local UPDATE_ZH = [[
+v1.3.10 (2026-12-27)
+- 为令的二技能语音内置 30 秒冷却，避免频繁触发时重复播报。
+---
 v1.3.9 (2026-12-14)
 - 修复令的角色语音不受游戏“音效”音量滑块与暂停静音控制的问题。
----
-v1.3.8 (2026-11-29)
-- 修复守卫主动索敌误选友军。守卫仍会优先对付攻击自己或主人的目标。
-- 修复二技能的禁锢和范围伤害、弦惊岩刺及三技能光环误伤友军的问题。
 ]]
 
 description = T({
